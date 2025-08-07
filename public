@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartAI - Login</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #0f0f0f;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: #1c1c1c;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px #222;
+      width: 350px;
+    }
+    h2 {
+      text-align: center;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 6px;
+      background: #333;
+      color: white;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #4caf50;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .toggle {
+      text-align: center;
+      margin-top: 10px;
+    }
+    .toggle a {
+      color: #4caf50;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 id="formTitle">Login</h2>
+    <form id="authForm">
+      <input type="text" id="username" placeholder="Username" required />
+      <input type="email" id="email" placeholder="Email" style="display:none;" />
+      <input type="password" id="password" placeholder="Password" required />
+      <button type="submit" id="submitBtn">Login</button>
+    </form>
+    <div class="toggle">
+      <span id="toggleText">Don't have an account? <a id="toggleLink">Register</a></span>
+    </div>
+  </div>
+
+  <script>
+    let isLogin = true;
+    const formTitle = document.getElementById("formTitle");
+    const emailField = document.getElementById("email");
+    const submitBtn = document.getElementById("submitBtn");
+    const toggleLink = document.getElementById("toggleLink");
+
+    toggleLink.onclick = () => {
+      isLogin = !isLogin;
+      formTitle.innerText = isLogin ? "Login" : "Register";
+      emailField.style.display = isLogin ? "none" : "block";
+      submitBtn.innerText = isLogin ? "Login" : "Register";
+      toggleLink.innerText = isLogin ? "Register" : "Login";
+    };
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+      const email = document.getElementById("email").value;
+
+      const res = await fetch(`http://localhost:3000/${isLogin ? 'login' : 'register'}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password, email }),
+      });
+
+      const data = await res.json();
+      alert(data.message || "Done");
+
+      if (data.token) {
+        localStorage.setItem("token", data.token);
+        window.location.href = "/dashboard.html"; // بعد تسجيل الدخول
+      }
+    });
+  </script>
+</body>
+</html>
